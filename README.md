@@ -197,6 +197,151 @@ Using 7-day forecasts, the system will proactively notify riders the night befor
 
 ---
 
+## 🛡️ Adversarial Defense & Anti-Spoofing Strategy
+
+*Our response to the Guidewire DEVTrails 2026 — 24-Hour Market Shift Challenge*
+
+When we read the challenge brief, our first reaction was — we already thought about this.
+Not fully. Not formally. But the question of "what if riders fake their location" came up
+in our very first brainstorming session when we were designing the fraud layer.
+
+The challenge made us formalize it. Here's our thinking.
+
+---
+
+### The Attack Scenario
+
+500 riders. Organized via Telegram. Using GPS spoofing apps to fake their location inside
+a disruption zone while sitting safely at home. The trigger fires. Mass false payouts drain
+the liquidity pool.
+
+The scary part is not the GPS spoofing — that's a solved problem in isolation.
+The scary part is the **coordination.** A single spoofer is easy to catch.
+A synchronized ring of 500 is a different threat entirely.
+
+---
+
+### 1. How We Tell a Stranded Rider from a Spoofer
+
+The key insight we kept coming back to: **a genuine rider in a flood zone is
+inconvenienced in ways a spoofer at home is not.**
+
+Their battery is draining faster. Their GPS signal is drifting. Their network is unstable.
+Their phone is being used differently — no social media, no YouTube, because they're
+stressed and stuck. These are weak signals individually. Together they paint a picture.
+
+We cross-reference 8 signals for every flagged claim:
+
+| Signal | Genuine Stranded Rider | GPS Spoofer |
+|--------|----------------------|-------------|
+| GPS location | Inside disruption zone | Faked inside zone |
+| Cell tower match | Tower matches GPS zone | Often mismatches — towers can't be spoofed |
+| GPS movement | Erratic, micro-movements, slow drift | Suspiciously static or perfectly placed |
+| Mock location flag | Off | Android exposes this in device metadata |
+| Platform activity | Recently active in that zone | Zone is unfamiliar or no recent activity |
+| Claim timing | Filed during or shortly after disruption | Filed within seconds of trigger firing |
+| Device consistency | Same device since registration | New device, changed device, or emulator |
+| Cluster pattern | Isolated claim | Part of a geographic spike of 20+ simultaneous claims |
+
+No single signal is definitive. The combination is.
+
+A spoofer can fake GPS. They cannot fake all 8 simultaneously without
+physical presence in the zone.
+
+---
+
+### 2. The Specific Data Points We Use — Beyond GPS
+
+We went through this carefully because "use more data" is easy to say
+and hard to actually design for.
+
+**Device & Network**
+- Cell tower triangulation vs GPS claim — the most reliable mismatch signal
+- Android mock location developer flag — cheap to check, often overlooked by amateur spoofers
+- Device fingerprint — same hardware ID as registration? Emulator signatures detectable?
+- IP geolocation — weak signal alone, but useful when combined with others
+
+**Behavioral**
+- Time-to-claim — a genuine rider doesn't file 3 seconds after the trigger fires. That's a bot.
+- Order history in zone — has this rider ever actually delivered here before?
+- Movement velocity during claim window — static for 45 minutes in a flood zone is suspicious.
+  Micro-movement is normal. Zero movement is not.
+- Platform-side disruption confirmation — if the platform itself paused ops in that zone,
+  that's independent corroboration we can request via API
+
+**Syndicate / Coordination Detection**
+- This is the one we're most proud of designing.
+- If 50 claims arrive from a 2km radius within 4 minutes of a trigger firing —
+  that is not a natural disaster response pattern. Genuine riders don't all
+  file at the exact same time.
+- We flag geographic claim spikes above a threshold as a coordinated ring signal
+  and hold the entire batch for review — not just the outliers.
+- Device model homogeneity — a ring using the same spoofing app on the same
+  phone model shows up in aggregate even when individual claims look clean.
+
+---
+
+### 3. How We Handle Flagged Claims Without Punishing Honest Riders
+
+This kept us arguing for a while. Because the worst outcome for GigShield
+is not fraud — it's a genuine rider in a flood, stressed and stranded,
+getting their claim rejected because our system flagged them unfairly.
+
+That rider never comes back. And they tell every rider they know.
+
+So we designed three tiers based on fraud risk score:
+
+**Tier 1 — Invisible verification (score: low suspicion)**
+Nothing happens on the rider's end. We quietly check cell tower vs GPS
+and platform-side disruption confirmation in the background.
+If either matches — auto approve. Rider never knows it was checked.
+This covers the vast majority of genuine claims.
+
+**Tier 2 — One tap (score: medium suspicion)**
+Rider gets a WhatsApp message:
+*"We're verifying your claim. Tap to confirm you're in [Zone] right now."*
+One tap. No form. No upload. Takes 3 seconds.
+A genuine stranded rider does this immediately.
+A spoofer at home either hesitates or isn't watching their phone —
+and that delay is itself a signal we log.
+
+**Tier 3 — Passive photo (score: high suspicion — coordinated ring indicators)**
+Only triggered when cluster signals AND device signals AND timing signals
+all point to coordinated fraud.
+We ask for a 5-second video or single photo of surroundings.
+Timestamp and GPS metadata are embedded automatically.
+We do not ask for this lightly — it's reserved for clear ring patterns,
+not for honest riders with bad GPS signal.
+
+**The line we drew:**
+> Friction should scale with suspicion — not with weather conditions.
+> A rider in a flood already has a hard enough day.
+
+---
+
+### Why This Holds Against a Coordinated Ring of 500
+
+| What the syndicate can do | Why it doesn't work against us |
+|--------------------------|-------------------------------|
+| Spoof GPS location | Cell tower data can't be spoofed — requires physical presence |
+| Coordinate on Telegram | Geographic claim spike detection flags the batch, not just individuals |
+| Use the same spoofing app | Device fingerprint homogeneity shows up in aggregate analysis |
+| File immediately after trigger | Time-to-claim pattern flags bot-like behavior |
+| Use 500 different phones | Cluster + movement + tower mismatch still catches them |
+| Target a genuine disruption zone | Makes GPS match real — but tower, behavior, timing still flag the ring |
+
+The liquidity pool stays protected.
+Honest riders face zero friction for routine claims.
+The syndicate has to defeat 8 independent signals simultaneously — not just one.
+
+---
+
+*This section was added on March 19, 2026 in response to the DEVTrails 24-hour
+market shift challenge. The core fraud detection architecture was part of our
+original design — this challenge pushed us to think through the coordinated
+attack scenario specifically.*
+
+
 ## Why GigShield
 
 India has 5+ million Q-Commerce delivery workers across Zepto, Blinkit, and Swiggy Instamart — a segment growing at 40%+ YoY. None of them have income protection against external disruptions. Traditional insurance companies ignore them because they're informal workers without salary slips or credit history.
