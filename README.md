@@ -354,7 +354,7 @@ We're starting with Q-Commerce in Tier-2 cities like Vadodara because the disrup
 
 ## 📽️ Phase 1 Video
 
-> 🎬 Video link will be added here after recording — Guidewire DEVTrails 2026 submission
+> 🎬 [Watch our Phase 1 strategy video here](https://youtu.be/NtjDF0Tm2k4)
 
 ---
 
