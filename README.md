@@ -325,6 +325,81 @@ GigShield works for them because it's parametric — no paperwork, no proof of l
 We're starting with Q-Commerce in Tier-2 cities like Vadodara because the disruption frequency is high, the rider density is growing fast, and the insurance penetration is essentially zero.
 
 ---
+## 💼 Business Model & Sustainability
+
+One question we kept asking ourselves while building GigShield: *who actually sends the money?*
+
+Here's how it works end to end.
+
+---
+
+### The Core — Risk Pooling
+
+GigShield doesn't pay from its own pocket. It works the same way every insurance company in the world works — collect premiums from many, pay out to few.
+```
+Example week in Vadodara:
+1,000 active riders × ₹49/week = ₹49,000 collected
+
+Normal disruption week — ~50 riders trigger a claim
+50 riders × ₹300 avg payout = ₹15,000 paid out
+
+₹49,000 collected − ₹15,000 paid out = ₹34,000 surplus → goes to reserve pool
+```
+
+The math works because not every rider faces a disruption every week. Riders who don't claim that week fund the riders who do. That's how all insurance works. Parametric just removes the paperwork.
+
+---
+
+### Three-Layer Money Model
+
+**Layer 1 — Weekly Premium Pool (routine payouts)**
+
+All active rider premiums flow into a pooled reserve. This covers individual weather events, AQI alerts, and small civic disruptions. GigShield maintains a 40% liquidity reserve before any payout is released — ensuring even a 3× claims spike during a major flood week doesn't drain the pool. Dynamic premium recalculation the following Sunday rebuilds the reserve automatically.
+
+**Layer 2 — Reinsurance Partner (catastrophic events)**
+
+For large-scale events — a city-wide flood triggering thousands of simultaneous claims — GigShield partners with a reinsurance company such as Munich Re, Swiss Re, or Indian player GIC Re. They cover excess claims beyond what the premium pool can handle. This is standard practice — every insurance company in the world operates this way.
+
+**Layer 3 — Platform Partnership Revenue**
+
+Zepto, Blinkit, and Swiggy Instamart benefit directly when their riders are protected. Protected riders show lower attrition, higher availability in marginal weather, and stronger platform loyalty. Platforms can co-subsidize rider premiums as a retention tool — reducing the effective cost to riders further. This model is already operating in gig economy insurance markets across Indonesia and Brazil.
+
+---
+
+### Regulatory Path — India
+
+To collect premiums and pay insurance claims in India, an IRDAI licence is required. GigShield operates on two realistic paths:
+
+**Path A — Licensed Insurer Partnership (near-term)**
+
+GigShield acts as the technology and distribution layer on top of an existing IRDAI-licensed insurer — Digit Insurance, Acko, or New India Assurance. GigShield owns the tech, triggers, fraud detection, and UX. The partner insurer handles policy underwriting, capital, and regulatory compliance. Revenue model: per-policy distribution fee to GigShield.
+
+**Path B — IRDAI InsurTech Regulatory Sandbox (pilot)**
+
+IRDAI operates a regulatory sandbox programme specifically for InsurTech startups. GigShield can run a limited live pilot — defined geography, capped number of policies — without a full licence. This is exactly how Acko and Digit began.
+
+---
+
+### How GigShield Makes Money
+
+| Revenue Stream | Description |
+|----------------|-------------|
+| Per-policy distribution fee | Fixed fee earned per active policy issued through partner insurer |
+| Platform co-subsidy | Zepto / Blinkit / Swiggy pay to co-fund rider premiums as retention spend |
+| Data licensing | Anonymised zone-level disruption risk data sold to logistics platforms |
+| Premium margin | Difference between collected premiums and actual claims plus reserves |
+
+---
+
+### What the Phase 2 Demo Shows
+
+The working demo covers the complete technology layer — parametric trigger engine with real weather and AQI APIs, AI fraud scoring returning APPROVE / FLAG / REJECT, dynamic premium calculator per zone, and a full claims dashboard with APPROVE / FLAG / REJECT claim states and payout amount display.
+
+In a live deployment, UPI payout rails connect through the licensed insurance partner's payment infrastructure. Razorpay integration for automated premium collection and payout disbursement is planned for Phase 3. The core technology is production-ready. The regulatory wrapper is the next step.
+
+---
+
+*GigShield is not just a hackathon project — it is a viable InsurTech model addressing a gap that 5 million workers fall into every monsoon season. The triggers are real. The math works. The path to production is clear.*
 
 ## 📽️ Videos
 
