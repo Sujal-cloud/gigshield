@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+node_modules
+.env
+frontend/.env
+backend/.env
+backend/README.md
+frontend/README.md
